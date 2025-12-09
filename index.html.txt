@@ -1,0 +1,349 @@
+import React, { useState } from 'react';
+import { Check, X, ChevronRight, RotateCcw, BookOpen } from 'lucide-react';
+
+const QuizApp = () => {
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [selectedOption, setSelectedOption] = useState(null);
+  const [isAnswered, setIsAnswered] = useState(false);
+  const [score, setScore] = useState(0);
+  const [showResult, setShowResult] = useState(false);
+
+  // Data based on the generated questions from the document
+  const questions = [
+    {
+      id: 1,
+      question: "Volgens David Ausubel (1968) is er één factor de allerbelangrijkste bij het beïnvloeden van het leren. Welke factor is dit?",
+      options: [
+        "De motivatie van de leerling om te studeren.",
+        "De didactische vaardigheden van de leraar.",
+        "Wat de leerling al weet (voorkennis).",
+        "De kwaliteit van het lesmateriaal."
+      ],
+      correctIndex: 2,
+      explanation: "In de tekst wordt Ausubel geciteerd: 'De belangrijkste factor die het leren beïnvloedt, is wat de leerling al weet.'"
+    },
+    {
+      id: 2,
+      question: "Wat is het hoofddoel van het activeren van voorkennis aan het begin van een les?",
+      options: [
+        "Om de leerlingen stil te krijgen zodat de les kan beginnen.",
+        "Om een 'kapstok' te bieden waaraan nieuwe leerstof kan worden opgehangen.",
+        "Om te testen wie er wel en niet huiswerk heeft gemaakt voor een cijfer.",
+        "Om de lestijd op te vullen als de leraar nog niet klaar is."
+      ],
+      correctIndex: 1,
+      explanation: "De tekst stelt dat je door voorkennis te activeren een kapstok geeft om nieuwe leerstof te verbinden aan eerder geleerde stof."
+    },
+    {
+      id: 3,
+      question: "Wat is een 'Advance Organizer'?",
+      options: [
+        "Een digitale agenda waarin leerlingen hun huiswerk noteren.",
+        "Gestructureerde informatie die aan het begin van een leerproces wordt aangeboden om een kader te scheppen.",
+        "Een persoon die de leraar helpt met het organiseren van het klaslokaal.",
+        "Een samenvatting die pas aan het einde van de lessenreeks wordt gegeven."
+      ],
+      correctIndex: 1,
+      explanation: "De tekst omschrijft een advance organizer als gestructureerde informatie (zoals schema's of verhalen) die vooraf wordt gegeven."
+    },
+    {
+      id: 4,
+      question: "Hoe moet een leraar volgens de tekst omgaan met misconcepties (foute voorkennis) bij leerlingen?",
+      options: [
+        "Negeren, omdat de juiste stof vanzelf de foute kennis zal vervangen.",
+        "De leerling straffen voor het geven van een fout antwoord.",
+        "De misconceptie expliciet benoemen en deze vervolgens weerleggen.",
+        "De les direct stoppen en een ander onderwerp kiezen."
+      ],
+      correctIndex: 2,
+      explanation: "In de tekst staat dat je misconcepties het beste kunt doorprikken door ze te benoemen ('veel mensen denken dat...') en daarna te weerleggen."
+    },
+    {
+      id: 5,
+      question: "In het beschreven experiment van Ausubel werden twee groepen vergeleken die een tekst over staalbewerking moesten lezen. Welke groep scoorde beter op de begripstest?",
+      options: [
+        "De groep die een historische inleiding kreeg over de staalindustrie.",
+        "De groep die geen inleiding kreeg en direct begon te lezen.",
+        "De groep die een advance organizer kreeg met abstracte ankerbegrippen.",
+        "Beide groepen scoorden precies even goed."
+      ],
+      correctIndex: 2,
+      explanation: "Ondanks dat de historische inleiding leuker leek, scoorde de advance organizer-groep beter omdat relevante begrippen werden geactiveerd."
+    },
+    {
+      id: 6,
+      question: "Wat wordt er in de wetenschappelijke literatuur bedoeld met de term 'transfer'?",
+      options: [
+        "Het verplaatsen van leerlingen naar een ander lokaal.",
+        "Het vermogen om geleerde stof toe te passen in nieuwe, andere situaties.",
+        "Het overschrijven van aantekeningen van het bord.",
+        "Het vertalen van leerstof naar een andere taal."
+      ],
+      correctIndex: 1,
+      explanation: "De tekst legt uit dat wanneer leerlingen stof beter begrijpen, ze deze ook beter kunnen toepassen in andere situaties. Dit heet transfer."
+    },
+    {
+      id: 7,
+      question: "Welk type advance organizer wordt omschreven als: 'Je vertelt een verhaal dat dicht aansluit bij de nieuwe leerstof'?",
+      options: [
+        "Grafische advance organizer.",
+        "Vergelijkende advance organizer.",
+        "Narratieve advance organizer.",
+        "Expository advance organizer."
+      ],
+      correctIndex: 2,
+      explanation: "In de tabel in de tekst wordt dit type omschreven als een 'Narratieve advance organizer', bedoeld om de klas op te warmen met een verhaal."
+    },
+    {
+      id: 8,
+      question: "Waarom is het controleren van voorkennis ook belangrijk vanuit het oogpunt van sociale rechtvaardigheid?",
+      options: [
+        "Omdat voorkennis mede bepaald wordt door thuisachtergrond; lacunes kunnen zo opgevuld worden.",
+        "Omdat leerlingen met minder voorkennis dan sneller een onvoldoende kunnen krijgen.",
+        "Omdat de leraar dan weet welke ouders hij moet bellen.",
+        "Omdat sociale rechtvaardigheid een verplicht onderdeel is van het curriculum."
+      ],
+      correctIndex: 0,
+      explanation: "De tekst stelt dat het belangrijk is te weten wat de voorkennis is om eventuele lacunes door thuisachtergrond op te vullen."
+    },
+    {
+      id: 9,
+      question: "Wat houdt de 'Think-Pair-Share' werkvorm in die in de tekst wordt genoemd?",
+      options: [
+        "Leerlingen denken in stilte na, overleggen in duo's, en bespreken het daarna klassikaal.",
+        "De leraar denkt hardop na en de leerlingen schrijven alles op.",
+        "Leerlingen maken een toets in duo's en delen het cijfer.",
+        "Leerlingen denken na over een vraag en delen het antwoord direct via sociale media."
+      ],
+      correctIndex: 0,
+      explanation: "In het voorbeeld wordt beschreven: Eerst denkt elke leerling individueel na (Think), daarna bespreken ze in duo's (Pair), en tot slot klassikaal (Share)."
+    },
+    {
+      id: 10,
+      question: "Wat is volgens Ausubel een kenmerk van een goede 'organizer'?",
+      options: [
+        "Hij is zeer gedetailleerd en bevat alle specifieke feiten van de les.",
+        "Hij is algemener, omvattender en abstracter dan de leerstof die geleerd moet worden.",
+        "Hij bestaat uitsluitend uit afbeeldingen zonder tekst.",
+        "Hij wordt pas gegeven nadat de leerlingen de tekst hebben gelezen."
+      ],
+      correctIndex: 1,
+      explanation: "Ausubel sprak van een organizer als deze 'meer algemeen, meer omvattend en meer abstract is dan wat er geleerd moet worden.'"
+    }
+  ];
+
+  const handleOptionClick = (index) => {
+    if (isAnswered) return;
+
+    setSelectedOption(index);
+    setIsAnswered(true);
+
+    if (index === questions[currentQuestionIndex].correctIndex) {
+      setScore(score + 1);
+    }
+  };
+
+  const handleNextQuestion = () => {
+    if (currentQuestionIndex < questions.length - 1) {
+      setCurrentQuestionIndex(currentQuestionIndex + 1);
+      setSelectedOption(null);
+      setIsAnswered(false);
+    } else {
+      setShowResult(true);
+    }
+  };
+
+  const handleRestart = () => {
+    setCurrentQuestionIndex(0);
+    setSelectedOption(null);
+    setIsAnswered(false);
+    setScore(0);
+    setShowResult(false);
+  };
+
+  const currentQuestion = questions[currentQuestionIndex];
+  const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+
+  if (showResult) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 font-sans">
+        <div className="bg-white max-w-lg w-full rounded-2xl shadow-xl overflow-hidden">
+          <div className="bg-indigo-600 p-8 text-center text-white">
+            <BookOpen className="w-16 h-16 mx-auto mb-4 opacity-90" />
+            <h2 className="text-3xl font-bold mb-2">Quiz Voltooid!</h2>
+            <p className="text-indigo-100">Je hebt Bouwsteen 1 goed bestudeerd.</p>
+          </div>
+          
+          <div className="p-8 text-center">
+            <div className="mb-8">
+              <span className="text-6xl font-bold text-gray-800">{score}</span>
+              <span className="text-2xl text-gray-400 font-medium">/{questions.length}</span>
+            </div>
+            
+            <p className="text-gray-600 mb-8 text-lg">
+              {score > 7 
+                ? "Fantastisch! Je bent een expert in voorkennis activeren." 
+                : score > 4 
+                  ? "Goed gedaan! Je hebt de basis goed onder de knie." 
+                  : "Blijf oefenen! Lees de bouwsteen nog eens rustig door."}
+            </p>
+
+            <button
+              onClick={handleRestart}
+              className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 text-lg shadow-lg shadow-indigo-200"
+            >
+              <RotateCcw className="w-5 h-5" />
+              Opnieuw proberen
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4 font-sans text-gray-800">
+      <div className="w-full max-w-2xl bg-white rounded-3xl shadow-lg overflow-hidden border border-gray-100">
+        
+        {/* Progress Bar */}
+        <div className="w-full bg-gray-100 h-2">
+          <div 
+            className="bg-indigo-600 h-2 transition-all duration-500 ease-out"
+            style={{ width: `${progress}%` }}
+          ></div>
+        </div>
+
+        <div className="p-6 md:p-8">
+          {/* Header */}
+          <div className="flex justify-between items-center mb-6">
+            <span className="text-sm font-bold text-indigo-600 tracking-wider uppercase">
+              Vraag {currentQuestionIndex + 1} / {questions.length}
+            </span>
+            <span className="bg-indigo-50 text-indigo-700 text-xs font-bold px-3 py-1 rounded-full">
+              Bouwsteen 1
+            </span>
+          </div>
+
+          {/* Question */}
+          <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-8 leading-relaxed">
+            {currentQuestion.question}
+          </h2>
+
+          {/* Options */}
+          <div className="space-y-4">
+            {currentQuestion.options.map((option, index) => {
+              const isSelected = selectedOption === index;
+              const isCorrect = index === currentQuestion.correctIndex;
+              
+              // Styles based on state
+              let containerClass = "border border-transparent bg-gray-50 hover:bg-gray-100";
+              let textClass = "text-gray-700";
+              
+              if (isAnswered) {
+                if (isSelected && isCorrect) {
+                  // Correctly selected
+                  containerClass = "bg-green-100 border-green-200";
+                  textClass = "text-green-900";
+                } else if (isSelected && !isCorrect) {
+                  // Incorrectly selected
+                  containerClass = "bg-red-50 border-red-200";
+                  textClass = "text-red-900";
+                } else if (!isSelected && isCorrect && selectedOption !== null) {
+                  // Not selected, but correct (optional: show outline or leave neutral)
+                   // To mimic the screenshot, we mainly focus on the selected one, 
+                   // but usually good UX shows the right answer if you missed it.
+                   // Here we keep it simple for unselected items.
+                   containerClass = "bg-white border-gray-200 opacity-60";
+                } else {
+                  // Not selected, not correct
+                  containerClass = "bg-white border-gray-100 opacity-40";
+                }
+              } else {
+                // Not answered yet
+                containerClass = "bg-white border border-gray-200 hover:border-indigo-300 hover:shadow-md cursor-pointer transform hover:-translate-y-0.5 transition-all duration-200";
+              }
+
+              return (
+                <div 
+                  key={index}
+                  onClick={() => handleOptionClick(index)}
+                  className={`relative rounded-xl p-5 ${containerClass} transition-all duration-300`}
+                >
+                  <div className="flex items-start gap-4">
+                    <div className="flex-shrink-0 mt-0.5">
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold border-2 transition-colors
+                        ${!isAnswered 
+                          ? 'border-gray-300 text-gray-400 bg-white' 
+                          : isSelected && isCorrect 
+                            ? 'border-green-500 bg-green-500 text-white' 
+                            : isSelected && !isCorrect 
+                              ? 'border-red-500 bg-red-500 text-white'
+                              : 'border-gray-200 text-gray-300'
+                        }
+                      `}>
+                        {isSelected && isCorrect ? <Check size={18} /> : 
+                         isSelected && !isCorrect ? <X size={18} /> : 
+                         String.fromCharCode(65 + index)}
+                      </div>
+                    </div>
+                    
+                    <div className="flex-grow">
+                      <p className={`text-lg ${isAnswered && isSelected ? 'font-semibold' : 'font-medium'} ${textClass}`}>
+                        {option}
+                      </p>
+
+                      {/* Explanation Feedback Block (Like Screenshot) */}
+                      {isAnswered && isSelected && (
+                        <div className={`mt-4 pt-4 border-t ${isCorrect ? 'border-green-200' : 'border-red-200'} animate-fadeIn`}>
+                          <div className="flex items-center gap-2 mb-2">
+                            {isCorrect ? (
+                              <>
+                                <Check className="w-5 h-5 text-green-600" />
+                                <span className="font-bold text-green-700">Het juiste antwoord</span>
+                              </>
+                            ) : (
+                              <>
+                                <X className="w-5 h-5 text-red-600" />
+                                <span className="font-bold text-red-700">Niet helemaal</span>
+                              </>
+                            )}
+                          </div>
+                          <p className={`text-base ${isCorrect ? 'text-green-800' : 'text-red-800'}`}>
+                            {isCorrect 
+                              ? currentQuestion.explanation 
+                              : currentQuestion.explanation // Show correct explanation even if wrong
+                            }
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Footer Actions */}
+          <div className="mt-8 flex justify-end items-center h-14">
+            {isAnswered ? (
+              <button
+                onClick={handleNextQuestion}
+                className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-full shadow-lg shadow-indigo-200 flex items-center gap-2 transform active:scale-95 transition-all duration-200 animate-slideInRight"
+              >
+                {currentQuestionIndex === questions.length - 1 ? "Bekijk Resultaat" : "Volgende"}
+                <ChevronRight size={20} />
+              </button>
+            ) : (
+              <div className="text-gray-400 text-sm italic">
+                Kies een antwoord om verder te gaan
+              </div>
+            )}
+          </div>
+          
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default QuizApp;
